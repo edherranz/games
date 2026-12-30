@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Swarm Siege · Classic+</title><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../docs/manual.css"><style>
+#play{position:fixed;inset:0;background:#08131a;z-index:5;display:grid;grid-template-rows:auto 1fr}#play[hidden],[hidden]{display:none!important}.playbar{display:flex;align-items:center;gap:12px;padding:6px 12px;background:#13272d}.playbar b{margin-right:auto}.playbar button,.playbar a{font-size:14px;color:#b3f1d6}.playbar button{padding:5px 9px}iframe{border:0;width:100%;height:100%;display:block}.filepick{display:block;margin:12px 0}.doc .launch{width:auto;margin:10px 0}.doc .filepick input{max-width:100%}
+</style></head><body><header class="mast"><a class="wordmark" href="../index.html"><i>≋</i>SERGEANT’S GAMBIT</a><nav><a href="../index.html">Signal Relay</a><a href="../docs/player-guide.html#classic">Field manual</a></nav></header><main class="doc"><div class="eyebrow">SERGEANT’S GAMBIT / CLASSIC+</div><h1>Swarm Siege<span>.</span></h1><p class="intro">Command the original eleven-person squad, watch a single battle, or call the finish time in the Clock challenge. Replay the round from the debrief. A live map takes over on devices without 3D graphics.</p>
+<section><h2>Launch Classic+</h2><p>Open the reviewed edition from the game’s repository. Once it loads, <b>Save offline</b> downloads the updated Classic game as a single HTML file.</p><button class="launch" id="open">Play Classic+ online →</button><p id="status" role="status"></p></section>
+<details><summary>Use a local copy of the original HTML</summary><p>Select the original game's source file. The update runs on this device. Use the reviewed edition below if your version has different controls.</p><label class="filepick">Original game HTML &nbsp;<input id="file" type="file" accept=".html,.htm,text/html"></label><a id="source" href="https://raw.githubusercontent.com/edherranz/games/6d4fa4f2d2f1e3338ee050ea0d64baf148c1730e/sergeants-gambit/index.html">Reviewed original source ↗</a></details>
+<p><a href="../index.html">Play the included offline Signal Relay circuit →</a></p></main>
+<section hidden id="play" aria-label="Classic game"><div class="playbar"><b>SWARM SIEGE / CLASSIC+</b><a id="offline" download="Sergeants-Gambit-Classic-Plus.html">Save offline</a><button id="exit">Exit game</button></div><iframe title="Swarm Siege Classic+" sandbox="allow-scripts allow-downloads allow-modals"></iframe></section>
+<dialog id="leave"><h2>Leave Classic+?</h2><p>This closes the current session. Use Save offline to keep a playable copy.</p><form method="dialog"><button value="stay" class="secondary">Stay here</button> <button value="exit" class="secondary">Exit game</button></form></dialog>
+<script src="renderer-source.js"></script><script src="upgrade.js"></script><script>
+const get=id=>document.getElementById(id),frame=document.querySelector('iframe');let blobURL;
+function disable(flag){get('file').disabled=flag;get('open').disabled=flag;}
+async function load(read){
+ disable(true);get('status').textContent='Preparing the game…';
+ try{
+   const source=await read(),html=upgradeClassic(source,window.relayThreeSource);
+   const blob=new Blob([html],{type:'text/html;charset=utf-8'});blobURL=URL.createObjectURL(blob);
+   get('offline').href=blobURL;frame.srcdoc=html;get('play').hidden=false;
+   get('status').textContent='';get('exit').focus();
+ }catch(e){get('status').textContent='Could not open Classic+. '+e.message+' You can also select the original HTML below.';}
+ finally{disable(false);}
+}
+get('open').onclick=()=>load(async()=>{
+ const response=await fetch(get('source').href,{credentials:'omit',signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw Error('The source server returned '+response.status+'.');return response.text();
+});
+get('file').onchange=()=>{const f=get('file').files[0];if(f)load(()=>f.text());};
+get('exit').onclick=()=>get('leave').showModal();
+get('leave').onclose=()=>{if(get('leave').returnValue!=='exit')return;
+ frame.removeAttribute('srcdoc');get('play').hidden=true;URL.revokeObjectURL(blobURL);get('offline').removeAttribute('href');get('file').value='';get('open').focus();get('leave').returnValue='';};
+</script></body></html>
